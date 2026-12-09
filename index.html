@@ -144,7 +144,7 @@
   "use strict";
   var PYODIDE_URL = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/";
   var RUEDAS = ["wheels/et_xmlfile-2.0.0-py3-none-any.whl", "wheels/openpyxl-3.1.5-py2.py3-none-any.whl"];
-  var MAX_ARCHIVOS = 40;                 // tope práctico de archivos cargados (el script limita a 16 sesiones)
+  var MAX_ARCHIVOS = 50;                 // tope práctico de archivos cargados (el script limita a 16 sesiones)
   var py = null;                         // instancia de Pyodide (motor de Python)
   var archivos = [];                     // archivos .csv elegidos por la persona
   var ultimo = null;                     // último Excel generado { nombre, bytes }
