@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Informe final de asistencia</title>
+<meta name="description" content="Convierte los informes de asistencia de Teams (.csv) en un Excel consolidado. Todo se procesa en tu navegador.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📋</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- Motor de Python en el navegador (Pyodide). Se descarga una vez y queda en caché. -->
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js" defer></script>
+<style>
+  :root{
+    --tinta:#2F4B6B; --texto:#26374a; --suave:#5d7189; --linea:#cfdcea;
+    --azul:#DCEBFA; --menta:#DFF2E6; --durazno:#FDEBD9; --lavanda:#E8E4F5; --papel:#FBFDFF;
+    --error:#F8D7DA; --error-t:#7a2630;
+    --fuente:"Figtree",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--papel);color:var(--texto);font-family:var(--fuente);font-size:16px;line-height:1.5}
+  main{max-width:760px;margin:0 auto;padding:40px 20px 72px}
+  h1{margin:0 0 6px;font-size:clamp(1.7rem,4.2vw,2.3rem);line-height:1.15;color:var(--tinta);font-weight:700;letter-spacing:-.01em}
+  .lead{margin:0 0 22px;color:var(--suave);max-width:60ch}
+  .motor{display:inline-flex;align-items:center;gap:8px;font-size:.88rem;color:var(--suave);margin-bottom:18px}
+  .punto{width:9px;height:9px;border-radius:50%;background:#e2b36a}
+  .motor[data-estado="listo"] .punto{background:#5fb98a}
+  .motor[data-estado="error"] .punto{background:#d0626f}
+  .motor[data-estado="cargando"] .punto{animation:pulso 1.2s ease-in-out infinite}
+  @keyframes pulso{50%{opacity:.3}}
+
+  /* Zona para soltar archivos: es lo primero y lo principal de la página */
+  .zona{display:block;position:relative;border:2px dashed #8fb0d3;background:var(--azul);border-radius:18px;
+        padding:44px 24px;text-align:center;cursor:pointer;transition:background .2s,border-color .2s}
+  .zona:hover,.zona.sobre{background:var(--menta);border-color:#6fb592}
+  .zona:focus-within{outline:3px solid var(--tinta);outline-offset:3px}
+  .zona input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+  .zona strong{display:block;font-size:1.25rem;color:var(--tinta);margin-bottom:4px}
+  .zona span{color:var(--suave);font-size:.95rem}
+
+  .lista{list-style:none;margin:18px 0 0;padding:0}
+  .lista li{display:flex;align-items:center;gap:12px;padding:10px 14px;background:#fff;border:1px solid var(--linea);border-radius:12px;margin-bottom:8px}
+  .lista .nombre{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.93rem}
+  .lista .peso{color:var(--suave);font-size:.82rem;white-space:nowrap}
+  .quitar{border:0;background:transparent;color:var(--suave);font:inherit;font-size:1.25rem;line-height:1;cursor:pointer;padding:4px 8px;border-radius:8px}
+  .quitar:hover{background:var(--durazno);color:var(--tinta)}
+  .quitar:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
+  .cuenta{display:flex;justify-content:space-between;align-items:center;margin-top:18px;font-size:.92rem;color:var(--suave)}
+  .cuenta button{border:0;background:none;color:var(--tinta);font:inherit;text-decoration:underline;cursor:pointer}
+
+  details{margin-top:18px;background:#fff;border:1px solid var(--linea);border-radius:12px;padding:2px 16px}
+  summary{cursor:pointer;padding:12px 0;font-weight:600;color:var(--tinta)}
+  details .cuerpo{padding:0 0 16px;display:grid;gap:14px}
+  label.campo{display:grid;gap:4px;font-size:.92rem}
+  label.campo small{color:var(--suave)}
+  input[type=number],textarea{font:inherit;border:1px solid #b9cbe0;border-radius:10px;padding:8px 10px;background:#fff;color:var(--texto)}
+  input[type=number]{width:110px}
+  textarea{min-height:76px;resize:vertical;width:100%}
+
+  .acciones{margin-top:22px}
+  .boton{font:inherit;font-weight:600;font-size:1.05rem;border:0;border-radius:14px;padding:14px 26px;background:var(--tinta);color:#fff;cursor:pointer;width:100%}
+  .boton:hover:not(:disabled){background:#243c56}
+  .boton:disabled{background:#b8c6d6;cursor:not-allowed}
+  .boton.claro{background:var(--menta);color:var(--tinta);border:1px solid #9fd1b5}
+  .boton.claro:hover{background:#cfeadb}
+
+  .resultado{margin-top:26px;padding:22px;border-radius:18px;background:var(--menta);border:1px solid #b5dcc4}
+  .resultado h2{margin:0 0 4px;font-size:1.2rem;color:var(--tinta)}
+  .resultado .sub{margin:0 0 16px;color:var(--suave);font-size:.92rem}
+  .cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 16px}
+  .cifras div{background:#fff;border-radius:12px;padding:12px 14px}
+  .cifras dt{font-size:.8rem;color:var(--suave)}
+  .cifras dd{margin:2px 0 0;font-size:1.4rem;font-weight:700;color:var(--tinta)}
+  .notas{margin:0 0 16px;padding:0;list-style:none;display:grid;gap:8px}
+  .notas li{background:var(--durazno);border-radius:10px;padding:9px 12px;font-size:.9rem}
+  .notas li.info{background:var(--lavanda)}
+  .error{margin-top:22px;padding:14px 16px;border-radius:12px;background:var(--error);color:var(--error-t);white-space:pre-wrap;font-size:.95rem}
+  .pie{margin-top:36px;font-size:.88rem;color:var(--suave)}
+  .pie p{margin:0 0 6px;max-width:68ch}
+  [hidden]{display:none!important}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Informe final de asistencia</h1>
+  <p class="lead">Suelta los informes de asistencia de Teams y descarga un Excel con el consolidado y el análisis por sesión.</p>
+
+  <div class="motor" id="motor" data-estado="cargando" role="status" aria-live="polite">
+    <span class="punto" aria-hidden="true"></span><span id="motorTexto">Preparando el motor de Python (la primera vez tarda unos segundos)…</span>
+  </div>
+
+  <label class="zona" id="zona">
+    <input type="file" id="entrada" accept=".csv,text/csv" multiple aria-label="Seleccionar informes de asistencia en formato CSV">
+    <strong>Suelta aquí los archivos .csv</strong>
+    <span>o haz clic para elegirlos · hasta 16 sesiones</span>
+  </label>
+
+  <div class="cuenta" id="cuenta" hidden>
+    <span id="cuentaTexto"></span>
+    <button type="button" id="vaciar">Quitar todos</button>
+  </div>
+  <ul class="lista" id="lista" aria-label="Archivos cargados"></ul>
+
+  <details>
+    <summary>Opciones</summary>
+    <div class="cuerpo">
+      <label class="campo">Minutos mínimos para contar una asistencia
+        <input type="number" id="minimo" min="0" step="1" value="0">
+        <small>Con 0 cuenta cualquier conexión. Con 5, las conexiones de menos de 5 minutos no cuentan como asistencia.</small>
+      </label>
+      <label class="campo">Conexiones sin correo que debo asignar a mano
+        <textarea id="alias" placeholder="Raquel Sabogal = lfrojass@udistrital.edu.co"></textarea>
+        <small>Una por línea: nombre tal como aparece en Teams = correo de la persona. Solo hace falta si, tras generar, el informe lista nombres «sin identificar».</small>
+      </label>
+    </div>
+  </details>
+
+  <div class="acciones">
+    <button class="boton" id="generar" disabled>Generar informe</button>
+  </div>
+
+  <div class="error" id="error" role="alert" hidden></div>
+
+  <section class="resultado" id="resultado" hidden aria-live="polite">
+    <h2 id="resTitulo">Informe listo</h2>
+    <p class="sub" id="resSub"></p>
+    <dl class="cifras" id="cifras"></dl>
+    <ul class="notas" id="notas"></ul>
+    <button class="boton claro" id="descargar">Descargar Excel</button>
+  </section>
+
+  <div class="pie">
+    <p>Los archivos se procesan en tu navegador y no se envían a ningún servidor.</p>
+    <p>Se usan una sola vez los informes duplicados, se excluyen bots y cuentas de soporte, las conexiones sin correo se asignan a la persona por su nombre, y si una persona tiene conexiones solapadas el mismo día se cuenta solo la más larga.</p>
+    <p>Abre el Excel con Excel o LibreOffice para que se calculen las fórmulas.</p>
+  </div>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var PYODIDE_URL = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/";
+  var RUEDAS = ["wheels/et_xmlfile-2.0.0-py3-none-any.whl", "wheels/openpyxl-3.1.5-py2.py3-none-any.whl"];
+  var MAX_ARCHIVOS = 40;                 // tope práctico de archivos cargados (el script limita a 16 sesiones)
+  var py = null;                         // instancia de Pyodide (motor de Python)
+  var archivos = [];                     // archivos .csv elegidos por la persona
+  var ultimo = null;                     // último Excel generado { nombre, bytes }
+
+  var $ = function(id){ return document.getElementById(id); };
+  var el = { motor:$("motor"), motorTexto:$("motorTexto"), zona:$("zona"), entrada:$("entrada"),
+             lista:$("lista"), cuenta:$("cuenta"), cuentaTexto:$("cuentaTexto"), vaciar:$("vaciar"),
+             minimo:$("minimo"), alias:$("alias"), generar:$("generar"), error:$("error"),
+             resultado:$("resultado"), resSub:$("resSub"), cifras:$("cifras"), notas:$("notas"),
+             descargar:$("descargar") };
+
+  /* ---------- 1. Motor de Python: se carga en segundo plano al abrir la página ---------- */
+  function estadoMotor(estado, texto){ el.motor.dataset.estado = estado; el.motorTexto.textContent = texto; }
+
+  async function iniciarMotor(){
+    try{
+      while(typeof loadPyodide === "undefined"){ await new Promise(function(r){ setTimeout(r, 100); }); }
+      py = await loadPyodide({ indexURL: PYODIDE_URL });
+      // openpyxl (escribe el Excel) y su dependencia: se instalan desde /wheels, incluidos en este proyecto
+      for(var i = 0; i < RUEDAS.length; i++){
+        var buf = await (await fetch(RUEDAS[i])).arrayBuffer();
+        py.unpackArchive(buf, "wheel");
+      }
+      var codigo = await (await fetch("informe_final_asistencia.py")).text();   // el mismo script de Python
+      py.FS.mkdirTree("/app"); py.FS.mkdirTree("/data");
+      py.FS.writeFile("/app/informe_final_asistencia.py", codigo);
+      py.runPython("import sys, os\nsys.path.insert(0, '/app')\nos.chdir('/tmp')");
+      estadoMotor("listo", "Motor listo");
+      actualizarBoton();
+    }catch(e){
+      estadoMotor("error", "No se pudo cargar el motor de Python. Revisa tu conexión y recarga la página.");
+      console.error(e);
+    }
+  }
+
+  /* ---------- 2. Selección de archivos (clic o arrastrar y soltar) ---------- */
+  function agregar(lista){
+    var ignorados = 0;
+    Array.prototype.forEach.call(lista, function(f){
+      if(!/\.csv$/i.test(f.name)){ ignorados++; return; }
+      if(archivos.length >= MAX_ARCHIVOS){ return; }
+      archivos.push(f);
+    });
+    if(ignorados){ mostrarError("Se ignoraron " + ignorados + " archivo(s) que no son .csv."); }
+    else{ ocultarError(); }
+    ocultarResultado(); pintarLista();
+  }
+
+  function pintarLista(){
+    el.lista.textContent = "";
+    archivos.forEach(function(f, i){
+      var li = document.createElement("li");
+      var n = document.createElement("span"); n.className = "nombre"; n.textContent = f.name; n.title = f.name;
+      var p = document.createElement("span"); p.className = "peso"; p.textContent = Math.max(1, Math.round(f.size/1024)) + " KB";
+      var b = document.createElement("button"); b.type = "button"; b.className = "quitar"; b.textContent = "×";
+      b.setAttribute("aria-label", "Quitar " + f.name);
+      b.addEventListener("click", function(){ archivos.splice(i, 1); ocultarResultado(); pintarLista(); });
+      li.appendChild(n); li.appendChild(p); li.appendChild(b); el.lista.appendChild(li);
+    });
+    el.cuenta.hidden = archivos.length === 0;
+    el.cuentaTexto.textContent = archivos.length + (archivos.length === 1 ? " archivo cargado" : " archivos cargados");
+    actualizarBoton();
+  }
+
+  function actualizarBoton(){ el.generar.disabled = !(py && archivos.length > 0); }
+
+  el.entrada.addEventListener("change", function(){ agregar(el.entrada.files); el.entrada.value = ""; });
+  ["dragenter","dragover"].forEach(function(ev){
+    el.zona.addEventListener(ev, function(e){ e.preventDefault(); el.zona.classList.add("sobre"); });
+  });
+  ["dragleave","drop"].forEach(function(ev){
+    el.zona.addEventListener(ev, function(e){ e.preventDefault(); el.zona.classList.remove("sobre"); });
+  });
+  el.zona.addEventListener("drop", function(e){ if(e.dataTransfer){ agregar(e.dataTransfer.files); } });
+  // Si se suelta un archivo fuera de la zona, que el navegador no lo abra.
+  window.addEventListener("dragover", function(e){ e.preventDefault(); });
+  window.addEventListener("drop", function(e){ e.preventDefault(); });
+  el.vaciar.addEventListener("click", function(){ archivos = []; ocultarResultado(); ocultarError(); pintarLista(); });
+
+  /* ---------- 3. Generar el informe con el script de Python ---------- */
+  function leerAlias(){
+    var res = {};
+    el.alias.value.split("\n").forEach(function(linea){
+      var i = linea.indexOf("=");
+      if(i > 0){ var n = linea.slice(0, i).trim(), c = linea.slice(i + 1).trim(); if(n && c){ res[n] = c; } }
+    });
+    return res;
+  }
+
+  function nombreUnico(nombre, usados){
+    var base = nombre.replace(/[\/\\]/g, "_"), cand = base, k = 2;
+    while(usados[cand]){ cand = base.replace(/(\.csv)?$/i, " (" + k++ + ")$1"); }
+    usados[cand] = true; return cand;
+  }
+
+  async function generar(){
+    ocultarError(); ocultarResultado();
+    el.generar.disabled = true; el.generar.textContent = "Generando…";
+    await new Promise(function(r){ setTimeout(r, 40); });      // deja pintar el estado antes de calcular
+    try{
+      var FS = py.FS, usados = {};
+      FS.readdir("/data").forEach(function(n){ if(n !== "." && n !== ".."){ FS.unlink("/data/" + n); } });
+      FS.readdir("/tmp").forEach(function(n){ if(/\.xlsx$/i.test(n)){ FS.unlink("/tmp/" + n); } });
+      for(var i = 0; i < archivos.length; i++){                 // copia cada CSV al sistema de archivos virtual
+        var datos = new Uint8Array(await archivos[i].arrayBuffer());
+        FS.writeFile("/data/" + nombreUnico(archivos[i].name, usados), datos);
+      }
+      py.globals.set("opciones_json", JSON.stringify({ minimo: Number(el.minimo.value) || 0, alias: leerAlias() }));
+      var salida = py.runPython([
+        "import json, glob, informe_final_asistencia as ifa",
+        "o = json.loads(opciones_json)",
+        "ifa.ALIAS_MANUAL.clear(); ifa.ALIAS_MANUAL.update(o['alias'])",
+        "try:",
+        "    r = ifa.generar_informe(sorted(glob.glob('/data/*')), None, o['minimo']); r['ok'] = True",
+        "except ValueError as e:",
+        "    r = {'ok': False, 'error': str(e)}",
+        "json.dumps(r)"
+      ].join("\n"));
+      var r = JSON.parse(salida);
+      if(!r.ok){ mostrarError(r.error); return; }
+      ultimo = { nombre: r.salida, bytes: FS.readFile("/tmp/" + r.salida) };
+      mostrarResultado(r);
+    }catch(e){
+      mostrarError("No se pudo generar el informe.\n" + (e && e.message ? e.message : e));
+      console.error(e);
+    }finally{
+      el.generar.textContent = "Generar informe"; actualizarBoton();
+    }
+  }
+  el.generar.addEventListener("click", generar);
+
+  /* ---------- 4. Resultado y descarga ---------- */
+  function cifra(etiqueta, valor){
+    var d = document.createElement("div"), t = document.createElement("dt"), v = document.createElement("dd");
+    t.textContent = etiqueta; v.textContent = valor; d.appendChild(t); d.appendChild(v); el.cifras.appendChild(d);
+  }
+  function nota(texto, info){
+    var li = document.createElement("li"); if(info){ li.className = "info"; } li.textContent = texto; el.notas.appendChild(li);
+  }
+  var ROTULO = { "Bot / asistente IA":"bots o asistentes de IA", "Cuenta institucional":"cuentas institucionales", "Sin identificar":"conexiones sin identificar" };
+
+  function mostrarResultado(r){
+    el.cifras.textContent = ""; el.notas.textContent = "";
+    el.resSub.textContent = r.titulo || "";
+    cifra("Sesiones", r.sesiones + (r.sesiones === 1 ? "" : " (" + r.desde + " a " + r.hasta + ")"));
+    cifra("Participantes", r.participantes);
+    var excl = Object.keys(r.excluidos || {});
+    if(excl.length){ nota("Excluidos del análisis: " + excl.map(function(k){ return r.excluidos[k] + " " + (ROTULO[k] || k); }).join(", ") + ". Siguen en la hoja Consolidado, en gris.", true); }
+    if((r.sin_identificar || []).length){ nota("Sin identificar: " + r.sin_identificar.join("; ") + ". Si son participantes, agrégalos en Opciones y vuelve a generar."); }
+    (r.avisos || []).forEach(function(a){ nota(a); });
+    el.resultado.hidden = false;
+    el.resultado.scrollIntoView({ behavior: (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) ? "auto" : "smooth", block: "nearest" });
+  }
+  el.descargar.addEventListener("click", function(){
+    if(!ultimo){ return; }
+    var blob = new Blob([ultimo.bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = ultimo.nombre;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+  });
+
+  function mostrarError(t){ el.error.textContent = t; el.error.hidden = false; }
+  function ocultarError(){ el.error.hidden = true; el.error.textContent = ""; }
+  function ocultarResultado(){ el.resultado.hidden = true; ultimo = null; }
+
+  iniciarMotor();
+})();
+</script>
+</body>
+</html>
