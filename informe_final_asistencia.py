@@ -43,7 +43,7 @@ from openpyxl.utils import get_column_letter as col_letra
 # =============================================================================
 # 1. CONFIGURACIÓN  (lo que normalmente querrás ajustar está aquí)
 # =============================================================================
-MAX_SESIONES = 16            # máximo de sesiones (reuniones distintas) permitidas
+MAX_SESIONES = 100            # máximo de sesiones (reuniones distintas) permitidas
 UMBRAL_ALTA = 0.85           # % de sesiones para nivel de asistencia "Alta"
 UMBRAL_MEDIA = 0.60          # % de sesiones para nivel "Media" (por debajo: "Baja")
 MIN_ASISTENCIA = 0           # minutos mínimos para contar una asistencia (> este valor)
