@@ -1,0 +1,421 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Consolidado tiempo en las aulas virtuales</title>
+<meta name="claude:search" content="Tablero interactivo con gráficos 3D del tiempo que estudiantes y docentes pasan en las aulas virtuales. Se elige un seminario y se ve el tiempo de cada persona, su rol y el promedio final. Estilo minimalista, celeste y blanco; también llamado informe de permanencia en aulas.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;700&display=swap">
+<style>
+/* Layout: columna central amplia sobre fondo blanco liso; tarjetas muy redondeadas con aire alrededor. */
+:root{
+  --bg:#FFFFFF; --surface:#FFFFFF; --soft:#F3F6F8; --line:#E3EAEE;
+  --sky:#B5E7F1; --sky-mid:#8FD3E5; --petrol:#1F6F8B; --gray:#C3CDD3;
+  --ink:#0B2E3A; --muted:#4B6674;
+  --font:'Century Gothic',CenturyGothic,'Apple Gothic',Jost,'Questrial','Avenir Next',sans-serif;
+  --shadow:0 1px 2px rgba(11,46,58,.04),0 14px 36px -12px rgba(11,46,58,.12);
+  --shadow-up:0 2px 4px rgba(11,46,58,.05),0 22px 44px -14px rgba(11,46,58,.2);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;
+  padding-block:clamp(20px,4vw,48px);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));margin:0}
+.wrap{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:clamp(20px,3vw,32px);min-width:0}
+h1,h2,h3{margin:0;font-weight:700;text-wrap:balance}
+p{margin:0}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;padding-bottom:8px}
+.top h1{font-size:clamp(1.55rem,3.6vw,2.5rem);line-height:1.12;letter-spacing:-.01em}
+.eyebrow{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+#logo{max-height:88px;max-width:42vw;width:auto;object-fit:contain;justify-self:end}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:32px;box-shadow:var(--shadow);padding:clamp(20px,3vw,32px);min-width:0;transition:transform .25s ease,box-shadow .25s ease}
+@media (hover:hover){.card:hover{transform:translateY(-4px);box-shadow:var(--shadow-up)}}
+.controls{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:end}
+label,.lab{display:block;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+select,input[type=search]{width:100%;font:inherit;font-size:1rem;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:20px;padding:15px 20px;outline:none;transition:border-color .2s,box-shadow .2s}
+select{appearance:none;-webkit-appearance:none;padding-right:52px;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%230B2E3A' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 20px center}
+select:focus-visible,input:focus-visible,button:focus-visible,canvas:focus-visible{outline:3px solid var(--sky-mid);outline-offset:2px}
+select:hover,input:hover{border-color:var(--sky-mid)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:.9rem;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:10px 18px;cursor:pointer;transition:background .2s,transform .2s}
+.chip:hover{background:#E7F5F9}
+.chip[aria-pressed=true]{background:var(--sky);border-color:var(--sky);font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:clamp(16px,2vw,24px)}
+.kpi .lab{margin-bottom:12px}
+.kpi .num{font-size:clamp(1.6rem,3vw,2.15rem);font-weight:700;line-height:1.1;letter-spacing:-.01em}
+.kpi .sub{margin-top:8px;font-size:.88rem;color:var(--muted);overflow-wrap:anywhere}
+.charts{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:clamp(16px,2vw,24px)}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.head h2{font-size:1.2rem}
+.hint{font-size:.82rem;color:var(--muted)}
+.stage{position:relative;width:100%;height:clamp(320px,46vw,440px);margin-top:8px;touch-action:pan-y;cursor:grab}
+.stage.small{height:clamp(300px,34vw,340px)}
+.stage:active{cursor:grabbing}
+.stage canvas{display:block;width:100%;height:100%;border-radius:20px}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;border-radius:14px;padding:9px 13px;font-size:.84rem;line-height:1.35;box-shadow:0 10px 24px -8px rgba(11,46,58,.4);max-width:240px;z-index:3;opacity:0;transition:opacity .12s}
+.tip b{display:block;font-size:.88rem}
+.tip.on{opacity:1}
+.empty[hidden]{display:none}
+.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--muted);padding:24px}
+.nogl-msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--muted);padding:24px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:14px;font-size:.88rem}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block;flex:none}
+.share{display:flex;flex-direction:column;gap:12px;margin-top:16px}
+.share div{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;font-size:.9rem}
+.share b{font-variant-numeric:tabular-nums}
+.tablebar{display:flex;gap:16px;align-items:end;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}
+.tablebar>div:first-child{min-width:0}
+.tablebar .find{width:min(100%,320px)}
+.scroll{overflow:auto;max-height:440px;border-radius:20px;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:13px 18px;font-size:.93rem}
+th{position:sticky;top:0;background:var(--soft);font-size:.76rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;z-index:1}
+td{border-top:1px solid var(--line)}
+td.n{overflow-wrap:anywhere}
+td.t{white-space:nowrap;font-weight:700}
+.pill{display:inline-flex;align-items:center;gap:8px;font-size:.84rem;white-space:nowrap}
+.mini{height:8px;border-radius:99px;background:var(--soft);min-width:120px;overflow:hidden}
+.mini i{display:block;height:100%;border-radius:99px}
+.final{display:flex;flex-direction:column;gap:18px;padding-top:12px}
+.final h2{font-size:clamp(1.4rem,2.6vw,1.8rem)}
+.final .lead{color:var(--muted);max-width:60ch}
+.avgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:clamp(16px,2vw,24px)}
+.avg{border-radius:36px;padding:clamp(24px,3.4vw,40px);display:flex;flex-direction:column;gap:10px;min-width:0}
+.avg.est{background:var(--sky);border-color:var(--sky)}
+.avg.doc{background:var(--soft)}
+.avg .big{font-size:clamp(2.2rem,5.4vw,3.6rem);font-weight:700;line-height:1.05;letter-spacing:-.02em}
+.avg .meta{font-size:.92rem;color:var(--ink)}
+.avg .track{height:10px;border-radius:99px;background:rgba(255,255,255,.7);overflow:hidden;margin-top:6px}
+.avg.doc .track{background:#fff}
+.avg .track i{display:block;height:100%;border-radius:99px;background:var(--petrol)}
+footer{font-size:.82rem;color:var(--muted);text-align:center;padding-top:8px}
+@media (max-width:860px){
+  .controls,.charts{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:560px){
+  .top{grid-template-columns:minmax(0,1fr)}
+  #logo{grid-row:1;max-height:60px;max-width:70vw}
+  .mini,th.bar,td.bar{display:none}
+  th,td{padding:12px 10px;font-size:.86rem}
+  th{letter-spacing:.06em}
+  .pill .rl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .scroll th:nth-child(2){font-size:0}
+  .card{border-radius:26px}
+}
+@media (prefers-reduced-motion:reduce){.card,.chip,.tip{transition:none}.card:hover{transform:none}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <p class="eyebrow" id="period">Periodo 2026-3</p>
+      <h1>Consolidado tiempo en las aulas virtuales</h1>
+    </div>
+    <img id="logo" src="logo.png" alt="Logo institucional" onerror="this.hidden=true">
+  </header>
+
+  <section class="card controls" aria-label="Filtros">
+    <div>
+      <label for="sem">Seminario</label>
+      <select id="sem"></select>
+    </div>
+    <div>
+      <span class="lab" id="rolelab">Mostrar</span>
+      <div class="chips" role="group" aria-labelledby="rolelab" id="chips"></div>
+    </div>
+  </section>
+
+  <section class="kpis" id="kpis" aria-label="Resumen del seminario"></section>
+
+  <section class="charts">
+    <article class="card">
+      <div class="head"><h2>Tiempo por persona</h2><span class="hint">Arrastra para girar · pasa el cursor sobre una barra</span></div>
+      <div class="stage" id="barsStage"><div class="empty" id="barsEmpty" hidden>Ninguna persona coincide con este filtro.</div></div>
+      <div class="legend" id="barsLegend"></div>
+    </article>
+    <article class="card">
+      <div class="head"><h2>Reparto del tiempo</h2><span class="hint">Por rol</span></div>
+      <div class="stage small" id="donutStage"></div>
+      <div class="share" id="share"></div>
+    </article>
+  </section>
+
+  <section class="card" aria-label="Listado">
+    <div class="tablebar">
+      <div><h2 style="font-size:1.2rem">Listado de participantes</h2><p class="hint" id="count"></p></div>
+      <div class="find"><label for="q" style="margin-bottom:8px">Buscar por nombre</label><input id="q" type="search" placeholder="Escribe un nombre" autocomplete="off"></div>
+    </div>
+    <div class="scroll" tabindex="0" aria-label="Tabla de participantes">
+      <table>
+        <thead><tr><th>Participante</th><th>Rol</th><th>Tiempo</th><th class="bar"></th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="final" aria-labelledby="fin">
+    <div>
+      <p class="eyebrow">Todos los seminarios</p>
+      <h2 id="fin">Consolidado final</h2>
+    </div>
+    <p class="lead" id="finLead"></p>
+    <div class="avgs" id="avgs"></div>
+  </section>
+
+  <footer>Fuente: Consolidado tiempo en aulas virtuales · Periodo 2026-3</footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const DATA = {"seminars":[{"code":"2600000","name":"IA en Educación","group":"G1","period":"2026-3"},{"code":"2601001","name":"Trabajo de grado","group":"G1","period":"2026-3"},{"code":"2601001","name":"Trabajo de grado","group":"G2","period":"2026-3"},{"code":"2601002","name":"Filosofía de la tecnología","group":"G1","period":"2026-3"},{"code":"2601002","name":"Filosofía de la tecnología","group":"G2","period":"2026-3"},{"code":"2601003","name":"Pedagogía y Tecnología","group":"G1","period":"2026-3"},{"code":"2601003","name":"Pedagogía y Tecnología","group":"G2","period":"2026-3"},{"code":"2601004","name":"Uso didáctico de las TIC","group":"G1","period":"2026-3"},{"code":"2601004","name":"Uso didáctico de las TIC","group":"G2","period":"2026-3"},{"code":"2602001","name":"Didáctica de la tecnología","group":"G1","period":"2026-3"},{"code":"2602002","name":"Entornos Virtuales de Aprendizaje","group":"G1","period":"2026-3"},{"code":"2602004","name":"Profundización","group":"G1","period":"2026-3"},{"code":"2603004","name":"Tesis I","group":"G1","period":"2026-3"},{"code":"2603005","name":"Narrativas Transmedia","group":"G1","period":"2026-3"},{"code":"2603007","name":"STEM y educación en Tecnología","group":"G1","period":"2026-3"},{"code":"2604001","name":"Tesis II","group":"G1","period":"2026-3"},{"code":"2604002","name":"Participación en comunidades académicas","group":"G1","period":"2026-3"}],"rows":[[5,"Oscar Fernando Escobar Mancipe",20160,"E"],[1,"Karen Lorena Gomez Tegua",17460,"E"],[7,"Sofia Pena Paredes",3300,"E"],[7,"Oscar Fernando Escobar Mancipe",18840,"E"],[1,"Carol Johanna Castillo Baquero",12840,"E"],[1,"Ruth Molina Vasquez",2700,"D"],[1,"Soporte Aulas Planestic - Diego Gomez",326,"S"],[5,"Soporte Aulas Planestic - Diego Gomez",1800,"S"],[1,"Soporte Met",18660,"S"],[7,"Soporte Met",19860,"S"],[5,"Soporte Met",60360,"S"],[7,"Liliana Concepcion Cadena Montenegro",59280,"D"],[5,"Diego Fernando Quiroga Pena",37080,"E"],[1,"Andres David Arrieta Parada",50640,"E"],[7,"Andres David Arrieta Parada",16860,"E"],[5,"Jhojan Sneider Rivera Giraldo",62520,"E"],[1,"Oscar Fernando Escobar Mancipe",25140,"E"],[1,"Marco Alexander Rodriguez Bolivar",28320,"E"],[1,"Daniel Carmona Rodriguez",40860,"E"],[1,"Adriana Yamile Suarez Reina",85980,"D"],[1,"Ivan Camilo Sua Barrera",43140,"E"],[1,"Jared Ricardo Rodriguez Vanegas",58440,"E"],[1,"Jhojan Sneider Rivera Giraldo",41700,"E"],[7,"Karen Lorena Gomez Tegua",6540,"E"],[7,"Ivan Camilo Sua Barrera",28740,"E"],[1,"Solmar Del Valle Pena Rivero",8580,"E"],[5,"Ivan Camilo Sua Barrera",49620,"E"],[7,"Solmar Del Valle Pena Rivero",6720,"E"],[7,"Bernal Bermudez Paola Andrea",19920,"E"],[7,"Miguel Angel Bayona Moreno",19440,"E"],[7,"Cristian Felipe Espinel Martinez",1860,"S"],[7,"Torres Barriga Ingrid Liceth",4920,"E"],[7,"Rojas Sabogal Luisa Fernanda",33660,"E"],[7,"Carol Dayana Caldas Velandia",14880,"E"],[7,"Marco Alexander Rodriguez Bolivar",32940,"E"],[7,"Kelly Stefany Castaneda Rodriguez",14580,"E"],[7,"Juan Sebastian Aranguren Gonzalez",20640,"E"],[7,"Diego Fernando Quiroga Pena",5040,"E"],[7,"Jhojan Sneider Rivera Giraldo",25200,"E"],[7,"Daniel Carmona Rodriguez",34980,"E"],[7,"Carol Johanna Castillo Baquero",17040,"E"],[7,"Rosicela Mendoza Fontecha",29220,"E"],[5,"Marco Alexander Rodriguez Bolivar",26640,"E"],[5,"Daniel Carmona Rodriguez",48960,"E"],[5,"Karen Lorena Gomez Tegua",26460,"E"],[5,"Nelson Otalora Porras",74100,"D"],[5,"Jared Ricardo Rodriguez Vanegas",63060,"E"],[5,"Andres David Arrieta Parada",59760,"E"],[5,"Carol Johanna Castillo Baquero",40080,"E"],[5,"Solmar Del Valle Pena Rivero",13920,"E"],[1,"Diego Fernando Quiroga Pena",52320,"E"],[7,"Jared Ricardo Rodriguez Vanegas",19440,"E"],[6,"Soporte Met",29220,"S"],[2,"Soporte Met",12420,"S"],[8,"Soporte Met",42600,"S"],[4,"Soporte Met",23700,"S"],[4,"Abel Alberto Villalobos Miranda",80100,"E"],[4,"Omar Gonzalez Cardozo",55440,"E"],[4,"Dilia Angela Mendez Barreto",49620,"E"],[2,"Caviativa Castro Yaneth Patricia",176640,"D"],[6,"Ruth Molina Vasquez",8520,"D"],[6,"Ana Carolina Serpa Silva",24480,"E"],[6,"Luis Miguel Herrera Galvan",3360,"E"],[2,"Abel Alberto Villalobos Miranda",118320,"E"],[2,"Luis Miguel Herrera Galvan",7740,"E"],[8,"Alirio Alexander Arias Alvarado",75480,"E"],[8,"Juan Sebastian Aranguren Gonzalez",1380,"S"],[8,"Omar Gonzalez Cardozo",108300,"E"],[8,"Torres Barriga Ingrid Liceth",272,"S"],[8,"Rojas Sabogal Luisa Fernanda",612,"S"],[8,"Carol Dayana Caldas Velandia",13140,"S"],[8,"Rosicela Mendoza Fontecha",900,"S"],[8,"Abel Alberto Villalobos Miranda",144120,"E"],[8,"Luis Miguel Herrera Galvan",6540,"E"],[4,"Alirio Alexander Arias Alvarado",50940,"E"],[4,"Carol Dayana Caldas Velandia",4320,"S"],[4,"Luis Miguel Herrera Galvan",7260,"E"],[8,"Ingrid Johana Espana Gonzalez",102060,"E"],[8,"Janer Yecid Almarales Vargas",48360,"E"],[4,"Janer Yecid Almarales Vargas",30960,"E"],[6,"Omar Gonzalez Cardozo",37440,"E"],[8,"Wendy Yiseth Perea Romana",36120,"E"],[4,"Wendy Yiseth Perea Romana",16920,"E"],[2,"Liana Miled Franco Montes",12300,"E"],[2,"Dilia Angela Mendez Barreto",73260,"E"],[2,"Jahysson Joaquin Avila Ramirez",40920,"E"],[2,"Ingri Yutseli Gualtero Avila",57360,"E"],[2,"Ingrid Johana Espana Gonzalez",128580,"E"],[2,"Diego Andres Martinez Paternina",71460,"E"],[2,"Ana Carolina Serpa Silva",42540,"E"],[2,"Omar Gonzalez Cardozo",82440,"E"],[2,"Estefani Fontalvo Caro",71460,"E"],[2,"Layanne Maria Tapia Bolano",54720,"E"],[8,"Doris Patricia Mora",202500,"D"],[8,"Jahysson Joaquin Avila Ramirez",35520,"E"],[4,"Ingrid Johana Espana Gonzalez",60420,"E"],[4,"Diego Andres Martinez Paternina",23940,"E"],[2,"Berna Yhojany Sanchez Palacios",67800,"E"],[4,"Cristian Felipe Espinel Martinez",2940,"S"],[4,"Ana Carolina Serpa Silva",39780,"E"],[4,"Torres Barriga Ingrid Liceth",479,"S"],[4,"Ruth Molina Vasquez",5700,"D"],[4,"Ingri Yutseli Gualtero Avila",30480,"E"],[8,"Miguel Angel Bayona Moreno",296,"S"],[8,"Kelly Stefany Castaneda Rodriguez",174,"S"],[8,"Cristian Felipe Espinel Martinez",3660,"S"],[6,"Abel Alberto Villalobos Miranda",61080,"E"],[4,"Berna Yhojany Sanchez Palacios",21900,"E"],[4,"Angelica Maria Rodriguez Pardo",67920,"E"],[4,"Jahysson Joaquin Avila Ramirez",9540,"E"],[4,"Estefani Fontalvo Caro",24000,"E"],[4,"Liana Miled Franco Montes",4920,"E"],[2,"Alirio Alexander Arias Alvarado",36060,"E"],[8,"Liana Miled Franco Montes",11100,"E"],[6,"Ingrid Johana Espana Gonzalez",76560,"E"],[4,"Mauricio Alexander Castro Alvarez",33540,"E"],[4,"Zunilda Velasquez De Avila",17700,"E"],[8,"Ana Carolina Serpa Silva",71640,"E"],[8,"Dilia Angela Mendez Barreto",121500,"E"],[8,"Angelica Maria Rodriguez Pardo",136680,"E"],[8,"Berna Yhojany Sanchez Palacios",88200,"E"],[8,"Ingri Yutseli Gualtero Avila",94920,"E"],[8,"Freddy Oswaldo Bernal Moreno",61620,"E"],[8,"Mauricio Alexander Castro Alvarez",99360,"E"],[8,"Zunilda Velasquez De Avila",39600,"E"],[8,"Diego Andres Martinez Paternina",85140,"E"],[6,"Freddy Oswaldo Bernal Moreno",29580,"E"],[6,"Dilia Angela Mendez Barreto",54360,"E"],[6,"Angelica Maria Rodriguez Pardo",72300,"E"],[6,"Berna Yhojany Sanchez Palacios",35100,"E"],[6,"Estefani Fontalvo Caro",28920,"E"],[6,"Mauricio Alexander Castro Alvarez",44880,"E"],[6,"Ingri Yutseli Gualtero Avila",53640,"E"],[8,"Layanne Maria Tapia Bolano",65820,"E"],[8,"Estefani Fontalvo Caro",41760,"E"],[6,"Alirio Alexander Arias Alvarado",39780,"E"],[2,"Angelica Maria Rodriguez Pardo",65880,"E"],[4,"Freddy Oswaldo Bernal Moreno",21180,"E"],[6,"Liana Miled Franco Montes",7980,"E"],[2,"Freddy Oswaldo Bernal Moreno",34260,"E"],[2,"Zunilda Velasquez De Avila",53160,"E"],[2,"Mauricio Alexander Castro Alvarez",77460,"E"],[4,"Layanne Maria Tapia Bolano",18900,"E"],[2,"Wendy Yiseth Perea Romana",38400,"E"],[6,"Jahysson Joaquin Avila Ramirez",9360,"E"],[6,"Diego Andres Martinez Paternina",36540,"E"],[6,"Esperanza Sepulveda Rojas",88320,"D"],[6,"Layanne Maria Tapia Bolano",34740,"E"],[6,"Janer Yecid Almarales Vargas",23760,"E"],[2,"Janer Yecid Almarales Vargas",52920,"E"],[6,"Zunilda Velasquez De Avila",33240,"E"],[4,"Juan Carlos Moreno Ortiz",73140,"D"],[8,"Ruth Molina Vasquez",900,"D"],[6,"Wendy Yiseth Perea Romana",16800,"E"],[2,"Ruth Molina Vasquez",1500,"D"],[8,"Landazabal Cuervo Diana Patricia",59460,"D"],[0,"John Alejandro Sanchez Zambrano",25320,"E"],[0,"Jhon Fredy Trujillo Perilla",4440,"E"],[0,"Johan Manuel Bohorquez Vargas",34920,"E"],[0,"Emerson Favegy Munoz Valderrama",27240,"E"],[0,"Cristian Camilo Torres Rodriguez",22140,"E"],[9,"Mayra Alejandra Ramirez Diaz",35340,"E"],[9,"Edisson Roberto Moreno Parra",22320,"E"],[9,"John Alejandro Sanchez Zambrano",26040,"E"],[10,"David Alexander Viuche Cuadros",4860,"E"],[9,"Ana Sofia Velasquez Bogota",436,"E"],[10,"Javier Eduardo Cristiano Castelblanco",3060,"E"],[10,"Jessica Gisette Hoyos Garcia",20100,"E"],[10,"Edisson Roberto Moreno Parra",5880,"E"],[10,"Ana Sofia Velasquez Bogota",7560,"E"],[10,"Haiber David Mena Chacon",9840,"E"],[10,"Diana Maritza Pinilla Garcia",6060,"E"],[10,"Emerson Favegy Munoz Valderrama",9000,"E"],[10,"Sergio Alejandro Sanchez Naranjo",7320,"E"],[10,"Jhon Fredy Trujillo Perilla",1260,"E"],[10,"Mayra Alejandra Ramirez Diaz",12120,"E"],[9,"Kelly Stefany Castaneda Rodriguez",17940,"E"],[11,"Jessica Gisette Hoyos Garcia",36360,"E"],[11,"Edisson Roberto Moreno Parra",2040,"E"],[11,"Juan Sebastian Acosta Mejia",16440,"E"],[9,"Cristian Felipe Espinel Martinez",51180,"E"],[9,"Javier Eduardo Cristiano Castelblanco",711,"E"],[0,"Erika Julieth Salcedo Ramirez",12720,"E"],[9,"Gustavo Andres Arias Puyo",233,"S"],[9,"Millie Leon Criado",41400,"E"],[9,"Fabian David Galvis Villarreal",422,"E"],[9,"Paola Andrea Ariza Salazar",37080,"E"],[0,"Gilberto Alonso Africano Leguizamon",5400,"E"],[0,"Luna Angelica Vargas Rodriguez",29760,"E"],[0,"Edisson Roberto Moreno Parra",11940,"E"],[0,"Juan Camilo Garzon Cuevas",1620,"E"],[0,"Nicolas Gomez Herrera",32880,"E"],[9,"Angela Maria Valero Valero",3240,"E"],[9,"Andrea Catalina Ruiz Escobar",24780,"E"],[9,"Cristian Camilo Torres Rodriguez",22320,"E"],[9,"Reina Calentura Carlos Julian",115380,"E"],[9,"Angie Melissa Marin Parada",17760,"E"],[10,"Erika Julieth Salcedo Ramirez",6720,"E"],[10,"Miguel Angel Prieto Quintero",16140,"E"],[9,"Sergio Alejandro Sanchez Naranjo",31140,"E"],[10,"Brandon Andres Cruz Rueda",16260,"E"],[10,"Juan Sebastian Acosta Mejia",11940,"E"],[10,"Carlos Andres Garcia Yara",4020,"E"],[11,"Cristian Camilo Torres Rodriguez",18120,"E"],[11,"Emerson Favegy Munoz Valderrama",29760,"E"],[0,"Angie Melissa Marin Parada",15180,"E"],[10,"Angie Melissa Marin Parada",17100,"E"],[11,"Angie Melissa Marin Parada",6360,"E"],[11,"Gilberto Alonso Africano Leguizamon",12480,"E"],[10,"John Alejandro Sanchez Zambrano",23940,"E"],[11,"Carlos Andres Garcia Yara",10140,"E"],[11,"Erika Julieth Salcedo Ramirez",7800,"E"],[11,"Paola Andrea Ariza Salazar",19680,"E"],[11,"Mayra Alejandra Ramirez Diaz",14040,"E"],[10,"Fabian David Galvis Villarreal",2160,"E"],[11,"Soporte Aulas Planestic - Diego Gomez",532,"S"],[11,"Johan Manuel Bohorquez Vargas",3300,"E"],[9,"Cindy Lorena Moreno Cadena",1620,"S"],[10,"Angela Maria Valero Valero",3060,"E"],[9,"Cristian Fernando Pacacira Rodriguez",122,"E"],[10,"Johan Manuel Bohorquez Vargas",3540,"E"],[11,"Angela Maria Valero Valero",279,"E"],[11,"Soporte Met",11940,"S"],[10,"Soporte Met",12720,"S"],[9,"Soporte Met",26760,"S"],[0,"Soporte Met",26640,"S"],[9,"Andres Leonardo Leon Rojas",48900,"E"],[9,"Juan Sebastian Acosta Mejia",32040,"E"],[0,"Andres Leonardo Leon Rojas",53280,"E"],[11,"John Jairo Paez Rodriguez",17520,"D"],[0,"Ruth Molina Vasquez",167760,"D"],[11,"Andres Leonardo Leon Rojas",13500,"E"],[11,"Donobang Gonzalez Calderon",23580,"E"],[11,"Sergio Alejandro Sanchez Naranjo",9180,"E"],[10,"Gustavo Andres Arias Puyo",23580,"E"],[9,"Antonio Quintana Ramirez",98640,"D"],[10,"Jardey Suarez Oscar",22320,"D"],[0,"Jessica Gisette Hoyos Garcia",48960,"E"],[0,"Juan Sebastian Acosta Mejia",22140,"E"],[0,"Donobang Gonzalez Calderon",40920,"E"],[0,"Mayra Alejandra Ramirez Diaz",26940,"E"],[9,"Rosicela Mendoza Fontecha",33780,"E"],[9,"Bernal Bermudez Paola Andrea",23760,"E"],[9,"Miguel Angel Bayona Moreno",89100,"E"],[9,"Rojas Sabogal Luisa Fernanda",45300,"E"],[9,"Donobang Gonzalez Calderon",52920,"E"],[9,"Johan Manuel Bohorquez Vargas",26220,"E"],[9,"Jessica Gisette Hoyos Garcia",64860,"E"],[9,"Erika Julieth Salcedo Ramirez",28200,"E"],[9,"Jhon Fredy Trujillo Perilla",3360,"E"],[0,"Paola Andrea Ariza Salazar",22860,"E"],[10,"Cindy Lorena Moreno Cadena",30480,"E"],[0,"Carlos Andres Garcia Yara",9060,"E"],[11,"John Alejandro Sanchez Zambrano",22200,"E"],[10,"Cristian Fernando Pacacira Rodriguez",26520,"E"],[10,"Andres Leonardo Leon Rojas",22260,"E"],[10,"Donobang Gonzalez Calderon",24000,"E"],[10,"Ana Milena Betancourt Mena",32160,"E"],[10,"Cristian Camilo Torres Rodriguez",15600,"E"],[9,"Carlos Andres Garcia Yara",17280,"E"],[10,"Anny Lorena Carrillo Morelo",20460,"E"],[10,"Jose David Cortes Torres",26520,"E"],[0,"Sergio Alejandro Sanchez Naranjo",10500,"E"],[0,"Angela Maria Valero Valero",10080,"E"],[10,"Paola Andrea Ariza Salazar",16080,"E"],[14,"Soporte Met",10200,"S"],[13,"Soporte Met",21720,"S"],[14,"Ruth Molina Vasquez",1680,"D"],[13,"Ruth Molina Vasquez",346,"D"],[13,"Adriana Yamile Suarez Reina",54540,"D"],[14,"Carol Dayana Caldas Velandia",31800,"E"],[13,"Carol Dayana Caldas Velandia",35940,"E"],[13,"Rosicela Mendoza Fontecha",40680,"E"],[14,"Duver David Daza Salgado",17040,"E"],[13,"Andrea Julyet Angarita Triana",22500,"E"],[13,"Daniel Julian Rico Coca",13080,"E"],[13,"Rojas Sabogal Luisa Fernanda",53820,"E"],[14,"Fernando Martinez Rodriguez",54960,"D"],[14,"Rosicela Mendoza Fontecha",40380,"E"],[14,"Yurem Daniela Galvis Robles",27600,"E"],[14,"Sandra Milena Agudelo Gonzalez",25440,"E"],[14,"Rojas Sabogal Luisa Fernanda",45000,"E"],[14,"Gilberto Ordonez Causil",31620,"E"],[14,"Miguel Angel Bayona Moreno",66540,"E"],[14,"Charles Humberto Quintero Castro",25620,"E"],[13,"Gilberto Ordonez Causil",46860,"E"],[13,"Kelly Stefany Castaneda Rodriguez",20760,"E"],[13,"Laura Nataly Villanueva Rojas",11820,"E"],[13,"Charles Humberto Quintero Castro",40020,"E"],[13,"Yurem Daniela Galvis Robles",40680,"E"],[13,"Miguel Angel Bayona Moreno",55140,"E"],[13,"Sandra Milena Agudelo Gonzalez",15720,"E"],[13,"Willian Andres Salcedo Espejo",30120,"E"],[13,"Bernal Bermudez Paola Andrea",11460,"E"],[13,"Janna Marcela Pushaina Ochoa",22260,"E"],[14,"Bernal Bermudez Paola Andrea",21600,"E"],[13,"Torres Barriga Ingrid Liceth",10800,"E"],[13,"Carlos Alberto Mora Mata",11880,"E"],[14,"Janna Marcela Pushaina Ochoa",44040,"E"],[14,"Wendy Nicole Ascencio Leon",9780,"E"],[14,"Kelly Stefany Castaneda Rodriguez",12660,"E"],[13,"Wendy Nicole Ascencio Leon",8820,"E"],[13,"Daniela Lemus Ruiz",17940,"E"],[14,"Carlos Alberto Mora Mata",64560,"E"],[14,"Torres Barriga Ingrid Liceth",12180,"E"],[14,"Daniela Lemus Ruiz",32580,"E"],[14,"Juan Sebastian Aranguren Gonzalez",37320,"E"],[14,"Julieth Daniela Vallejo Rincon",30120,"E"],[14,"Monica Adriana Barrera Guarin",49020,"E"],[13,"Kevin Esteban Garibello Garzon",22260,"E"],[13,"Maria Alejandra Cuadros Cetina",1740,"E"],[14,"Maria Isabel Alfonso Sosa",6180,"E"],[14,"Alejandro Guerra Gonzalez",26760,"E"],[14,"Angie Paola Silva Castro",22080,"E"],[14,"Maria Alejandra Cuadros Cetina",16620,"E"],[14,"Tania Valentina Alarcon Camacho",14280,"E"],[14,"Andrea Julyet Angarita Triana",18180,"E"],[13,"Monica Adriana Barrera Guarin",27060,"E"],[13,"Juan Sebastian Aranguren Gonzalez",11280,"E"],[13,"Angie Paola Silva Castro",13140,"E"],[13,"Julieth Daniela Vallejo Rincon",10920,"E"],[13,"Tania Valentina Alarcon Camacho",9120,"E"],[13,"Victor Duvan Ardila Bayona",8940,"E"],[13,"Alejandro Guerra Gonzalez",32100,"E"],[13,"Vivian Daniela Romero Arevalo",8040,"E"],[14,"Vivian Daniela Romero Arevalo",24000,"E"],[13,"Sofia Pena Paredes",19980,"E"],[14,"Sofia Pena Paredes",32640,"E"],[14,"Victor Duvan Ardila Bayona",24840,"E"],[13,"Duver David Daza Salgado",8280,"E"],[14,"John Alexander Pulido Varela",31080,"D"],[13,"Maria Isabel Alfonso Sosa",7560,"E"],[15,"Jardey Suarez Oscar",10740,"D"],[15,"Diego Fernando Escobar Salamanca",3360,"E"],[16,"Alejandro Guerra Gonzalez",7620,"E"],[15,"Martha Alba Bonilla Estevez",15900,"D"],[16,"Angelica Maria Jimenez Gil",14100,"E"],[15,"Diego Alejandro Sanchez Ramirez",4860,"E"],[15,"Yeimmy Gisel Lopez Silva",205,"E"],[15,"Adriana Yamile Suarez Reina",541,"D"],[15,"Alisson Jeraldinne Rodriguez Giraldo",9240,"E"],[15,"Fernando Martinez Rodriguez",606,"D"],[15,"Maria Angelica Florez Quito",4800,"E"],[15,"Carlos Javier Romero Arias",2160,"E"],[15,"Jose Daniel Monroy Serrano",2520,"E"],[15,"Mercedes Del Sol Becerra Santos",1440,"E"],[16,"Juan David Lopez Baquero",4380,"E"],[15,"Angelica Maria Jimenez Gil",190,"E"],[16,"Soporte Met",44460,"S"],[15,"Soporte Met",36180,"S"],[16,"Ruth Molina Vasquez",11700,"D"],[16,"Carlos Javier Romero Arias",27240,"E"],[16,"Adriana Milena Patarroyo Castiblanco",12660,"E"],[16,"Ramirez Pardo Piedad",137100,"D"],[16,"Diego Fernando Escobar Salamanca",4620,"E"],[15,"Juanita Ramirez Moreno",9900,"E"],[16,"Eduardo Sneyder Mendivelso Toledo",8400,"E"],[16,"Ana Elizabeth Jimenez Gil",9480,"E"],[15,"Yenny Milena Fonseca Kreutis",7920,"E"],[15,"Nelson Otalora Porras",8460,"D"],[15,"Carlos Augusto Osorio Marulanda",4860,"D"],[15,"Leandro Pimentel Escobar",16560,"E"],[15,"Daniel Julian Rico Coca",219,"E"],[15,"Eduardo Sneyder Mendivelso Toledo",10860,"E"],[16,"Leandro Pimentel Escobar",26040,"E"],[16,"Maria Angelica Florez Quito",9000,"E"],[16,"Diego Alejandro Sanchez Ramirez",12540,"E"],[16,"Angela Maria Arias Omana",11160,"E"],[16,"Sindy Lorena Gil Munoz",12480,"E"],[16,"Daniel Julian Rico Coca",3660,"E"],[16,"Alisson Jeraldinne Rodriguez Giraldo",4440,"E"],[16,"Jose Daniel Monroy Serrano",17280,"E"],[15,"Ruth Molina Vasquez",6780,"D"],[15,"Ana Elizabeth Jimenez Gil",405,"E"],[15,"Adriana Milena Patarroyo Castiblanco",2520,"E"],[3,"Fabian David Galvis Villarreal",16320,"E"],[3,"Emerson Favegy Munoz Valderrama",6780,"E"],[3,"Haiber David Mena Chacon",19860,"E"],[3,"Javier Eduardo Cristiano Castelblanco",17820,"E"],[3,"Andres David Arrieta Parada",9960,"E"],[3,"Jared Ricardo Rodriguez Vanegas",41340,"E"],[3,"Kevin Andres Garcia Bermudez",9660,"E"],[3,"Juan Sebastian Aranguren Gonzalez",19860,"E"],[3,"Diego Fernando Quiroga Pena",23280,"E"],[3,"Diana Maritza Pinilla Garcia",13440,"E"],[3,"Cristian Fernando Pacacira Rodriguez",42780,"E"],[3,"Torres Barriga Ingrid Liceth",12180,"E"],[3,"Cristian Felipe Espinel Martinez",3540,"S"],[3,"Solmar Del Valle Pena Rivero",11880,"E"],[3,"Soporte Met",18960,"S"],[3,"Jhojan Sneider Rivera Giraldo",36540,"E"],[3,"Ana Sofia Velasquez Bogota",8820,"E"],[3,"Ivan Camilo Sua Barrera",24240,"E"],[3,"Carol Dayana Caldas Velandia",25800,"E"],[3,"Gustavo Andres Arias Puyo",24480,"E"],[3,"Karen Lorena Gomez Tegua",18120,"E"],[3,"Daniel Carmona Rodriguez",17580,"E"],[3,"Marco Alexander Rodriguez Bolivar",42000,"E"],[3,"Sofia Pena Paredes",14580,"E"],[3,"Carol Johanna Castillo Baquero",15540,"E"],[3,"Oscar Fernando Escobar Mancipe",11040,"E"],[3,"Carlos Augusto Osorio Marulanda",58860,"D"],[12,"Monica Adriana Barrera Guarin",5400,"E"],[12,"Duver David Daza Salgado",2100,"E"],[12,"Julieth Daniela Vallejo Rincon",2880,"E"],[12,"Janna Marcela Pushaina Ochoa",3660,"E"],[12,"Laura Nataly Villanueva Rojas",5760,"E"],[12,"Nelson Otalora Porras",1080,"D"],[12,"Adriana Yamile Suarez Reina",2580,"D"],[12,"Daniela Lemus Ruiz",8340,"E"],[12,"Victor Duvan Ardila Bayona",3720,"E"],[12,"Ramirez Pardo Piedad",23040,"D"],[12,"Tania Valentina Alarcon Camacho",18660,"E"],[12,"Jardey Suarez Oscar",2820,"D"],[12,"Andrea Julyet Angarita Triana",6300,"E"],[12,"Maria Isabel Alfonso Sosa",4080,"E"],[12,"Soporte Met",36900,"S"],[12,"Carlos Alberto Mora Mata",143,"E"],[12,"Edwin Enrique Bohorquez Mejia",1740,"E"],[12,"Maria Alejandra Cuadros Cetina",1440,"E"],[12,"Landazabal Cuervo Diana Patricia",13680,"D"],[12,"Angela Maria Arias Omana",1440,"E"],[12,"Martha Alba Bonilla Estevez",3180,"D"],[12,"Sindy Lorena Gil Munoz",4260,"E"],[12,"Wendy Nicole Ascencio Leon",8280,"E"],[12,"Yurem Daniela Galvis Robles",16260,"E"],[12,"Liliana Concepcion Cadena Montenegro",6660,"D"],[12,"Charles Humberto Quintero Castro",11580,"E"],[12,"Vivian Daniela Romero Arevalo",9960,"E"],[12,"Angie Paola Silva Castro",1080,"E"]]};
+const ROLES = {
+  E:{label:'Estudiantes',one:'Estudiante',color:0x8FD3E5,css:'#8FD3E5'},
+  D:{label:'Docentes',one:'Docente',color:0x1F6F8B,css:'#1F6F8B'},
+  S:{label:'Soporte y otros',one:'Soporte / otros',color:0xC3CDD3,css:'#C3CDD3'}
+};
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function fmt(sec){
+  sec = Math.round(sec);
+  const h = Math.floor(sec/3600), m = Math.floor(sec%3600/60), s = sec%60;
+  if (h) return m ? `${h} h ${m} min` : `${h} h`;
+  if (m < 10 && s) return m ? `${m} min ${s} s` : `${s} s`;
+  return `${m} min`;
+}
+const mean = a => a.length ? a.reduce((x,y)=>x+y,0)/a.length : null;
+const fmtMean = a => a.length ? fmt(mean(a)) : '—';
+const semLabel = s => `${s.code} · ${s.name} · ${s.group}`;
+
+/* ---------- Escenario 3D genérico ---------- */
+function makeStage(host, o){
+  let renderer;
+  try{
+    if(typeof THREE==='undefined') throw new Error('sin three');
+    renderer = new THREE.WebGLRenderer({antialias:true,alpha:true});
+  }catch(e){
+    host.insertAdjacentHTML('beforeend','<p class="nogl-msg">Este navegador no puede mostrar el gráfico 3D. Consulta el listado de abajo.</p>');
+    return null;
+  }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  renderer.setClearColor(0xffffff,0);
+  const cv = renderer.domElement;
+  cv.tabIndex = 0; cv.setAttribute('role','img'); cv.setAttribute('aria-label',o.label);
+  host.prepend(cv);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(o.fov,1,.1,100);
+  scene.add(new THREE.AmbientLight(0xffffff,.78));
+  const sun = new THREE.DirectionalLight(0xffffff,.62); sun.position.set(-6,10,8); scene.add(sun);
+  const fill = new THREE.DirectionalLight(0xdff4fa,.25); fill.position.set(8,3,-4); scene.add(fill);
+  const root = new THREE.Group(); root.rotation.order='YXZ'; scene.add(root);
+  let yaw=o.yaw, pitch=o.pitch, running=false, tweens=[];
+  const tip = document.createElement('div'); tip.className='tip'; host.appendChild(tip);
+  const ray = new THREE.Raycaster(), v2 = new THREE.Vector2();
+  let pickables=[], pressed=false, sx=0, sy=0, travel=0, onPick=()=>{};
+
+  function fit(){
+    const w=host.clientWidth, h=host.clientHeight; if(!w||!h) return;
+    renderer.setSize(w,h,false);
+    camera.aspect=w/h;
+    const k=Math.max(1,o.baseAspect/camera.aspect);
+    camera.position.set(o.cam[0], o.look[1]+(o.cam[1]-o.look[1])*k, o.cam[2]*k);
+    camera.lookAt(o.look[0],o.look[1],o.look[2]);
+    camera.updateProjectionMatrix(); request();
+  }
+  function frame(now){
+    tweens = tweens.filter(f=>!f(now));
+    root.rotation.set(pitch,yaw,0);
+    renderer.render(scene,camera);
+    if(tweens.length){requestAnimationFrame(frame)} else running=false;
+  }
+  function request(){ if(!running){running=true;requestAnimationFrame(frame)} }
+  function tween(ms,fn){
+    if(reduce){fn(1);request();return}
+    let t0=null;
+    tweens.push(now=>{ if(t0===null)t0=now; const t=Math.min(1,(now-t0)/ms); fn(1-Math.pow(1-t,3)); return t>=1 });
+    request();
+  }
+  function pick(e){
+    const r=cv.getBoundingClientRect();
+    v2.set(((e.clientX-r.left)/r.width)*2-1, -((e.clientY-r.top)/r.height)*2+1);
+    ray.setFromCamera(v2,camera);
+    const hit=ray.intersectObjects(pickables,false)[0];
+    onPick(hit?hit.object:null, e.clientX-r.left, e.clientY-r.top);
+  }
+  function showTip(html,x,y){
+    tip.innerHTML=html; tip.classList.add('on');
+    const w=tip.offsetWidth,h=tip.offsetHeight,W=host.clientWidth;
+    tip.style.left=Math.max(4,Math.min(W-w-4,x+14))+'px';
+    tip.style.top=Math.max(4,y-h-10)+'px';
+  }
+  function hideTip(){ tip.classList.remove('on') }
+  cv.addEventListener('pointerdown',e=>{pressed=true;sx=e.clientX;sy=e.clientY;travel=0;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+  cv.addEventListener('pointermove',e=>{
+    if(pressed){
+      const dx=e.clientX-sx, dy=e.clientY-sy; sx=e.clientX; sy=e.clientY; travel+=Math.abs(dx)+Math.abs(dy);
+      yaw+=dx*.008;
+      if(o.pitchable && e.pointerType==='mouse') pitch=Math.max(-.05,Math.min(.7,pitch+dy*.004));
+      hideTip(); request();
+    } else if(e.pointerType==='mouse') pick(e);
+  });
+  cv.addEventListener('pointerup',e=>{ if(pressed && travel<6) pick(e); pressed=false });
+  cv.addEventListener('pointercancel',()=>{pressed=false});
+  cv.addEventListener('pointerleave',e=>{ if(e.pointerType==='mouse'){pressed=false;onPick(null,0,0)} });
+  cv.addEventListener('keydown',e=>{
+    const d={ArrowLeft:-.12,ArrowRight:.12}[e.key]; if(d){yaw+=d;request();e.preventDefault()}
+  });
+  new ResizeObserver(fit).observe(host); fit();
+  return {root,tween,request,showTip,hideTip,
+    setPick(list,fn){pickables=list;onPick=fn},
+    clear(){ root.traverse(n=>{ if(n.geometry)n.geometry.dispose(); if(n.material){ if(n.material.map)n.material.map.dispose(); n.material.dispose() } }); root.clear(); pickables=[]; hideTip() }};
+}
+
+function labelSprite(text){
+  const c=document.createElement('canvas'); c.width=256;c.height=64;
+  const g=c.getContext('2d'); g.font='700 30px Jost,"Century Gothic",sans-serif'; g.fillStyle='#4B6674'; g.textAlign='right'; g.textBaseline='middle';
+  g.fillText(text,248,34);
+  const t=new THREE.CanvasTexture(c); t.anisotropy=4;
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false}));
+  s.scale.set(1.5,.375,1); return s;
+}
+function tickText(s){ if(s<3600) return Math.round(s/60)+' min'; const h=Math.floor(s/3600),m=Math.round(s%3600/60); return m?`${h} h ${m}`:`${h} h` }
+
+/* ---------- Gráfico de barras 3D ---------- */
+const barsStage = makeStage($('barsStage'),{fov:30,cam:[0,4.6,15],look:[0,1.7,0],pitch:.3,yaw:-.38,pitchable:true,baseAspect:1.9,label:'Gráfico 3D de barras: tiempo en el aula por persona'});
+let hoverBar=null;
+function buildBars(list){
+  if(!barsStage) return;
+  const S=barsStage; S.clear(); hoverBar=null;
+  $('barsEmpty').hidden = list.length>0;
+  if(!list.length){S.request();return}
+  const n=list.length, W=10, sp=W/n, bw=Math.min(.95,sp*.64), bd=Math.min(.95,bw*1.15), H=4.2;
+  const max=Math.max(...list.map(r=>r[2]));
+  const steps=[600,900,1800,3600,7200,10800,14400];
+  const step=steps.find(s=>max/s<=5)||14400, top=Math.ceil(max/step)*step;
+  const wallZ=-(bd/2+.55), x0=-W/2-.5, x1=W/2+.5;
+  const floor=new THREE.Mesh(new THREE.BoxGeometry(W+1.4,.14,bd+1.6),new THREE.MeshLambertMaterial({color:0xEEF3F6}));
+  floor.position.set(0,-.07,-.1); S.root.add(floor);
+  const pts=[];
+  for(let v=step; v<=top; v+=step){
+    const y=v/top*H; pts.push(x0,y,wallZ,x1,y,wallZ);
+    const sp2=labelSprite(tickText(v)); sp2.position.set(x0-.8,y,wallZ); S.root.add(sp2);
+  }
+  pts.push(x0,H,wallZ,x0,0,wallZ,x1,0,wallZ,x1,H,wallZ,x0,0,wallZ,x0,0,wallZ);
+  const lg=new THREE.BufferGeometry(); lg.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
+  S.root.add(new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:0xD3DDE3})));
+  const meshes=[];
+  list.forEach((r,i)=>{
+    const m=new THREE.Mesh(new THREE.BoxGeometry(bw,1,bd),new THREE.MeshLambertMaterial({color:ROLES[r[3]].color,emissive:ROLES[r[3]].color,emissiveIntensity:0}));
+    const h=Math.max(.04,r[2]/top*H);
+    m.position.x=-W/2+sp*(i+.5); m.userData={r,h}; m.scale.y=.001; m.position.y=.0005;
+    S.root.add(m); meshes.push(m);
+  });
+  S.tween(800,t=>{ meshes.forEach(m=>{ const h=m.userData.h*t||.001; m.scale.y=h; m.position.y=h/2 }) });
+  S.setPick(meshes,(m,x,y)=>{
+    if(hoverBar&&hoverBar!==m) hoverBar.material.emissiveIntensity=0;
+    hoverBar=m;
+    if(!m){S.hideTip();S.request();return}
+    m.material.emissiveIntensity=.38;
+    const r=m.userData.r;
+    S.showTip(`<b>${esc(r[1])}</b>${ROLES[r[3]].one} · ${fmt(r[2])}`,x,y); S.request();
+  });
+}
+
+/* ---------- Dona 3D ---------- */
+const donutStage = makeStage($('donutStage'),{fov:30,cam:[0,6.2,8.2],look:[0,0,0],pitch:0,yaw:.25,pitchable:false,baseAspect:1.3,label:'Gráfico 3D de dona: reparto del tiempo por rol'});
+let hoverSeg=null;
+function buildDonut(parts,total){
+  if(!donutStage) return;
+  const S=donutStage; S.clear(); hoverSeg=null;
+  const R=2.3,r=1.35,gap=parts.length>1?.035:0; let a=Math.PI/2; const meshes=[];
+  parts.forEach(p=>{
+    const sweep=p.sec/total*Math.PI*2, a1=a, a0=a-sweep;
+    const s0=a0+gap, s1=a1-gap, shape=new THREE.Shape();
+    if(parts.length===1){ shape.absarc(0,0,R,0,Math.PI*2,false); const hole=new THREE.Path(); hole.absarc(0,0,r,0,Math.PI*2,true); shape.holes.push(hole) }
+    else{
+      shape.moveTo(Math.cos(s0)*R,Math.sin(s0)*R);
+      shape.absarc(0,0,R,s0,s1,false);
+      shape.lineTo(Math.cos(s1)*r,Math.sin(s1)*r);
+      shape.absarc(0,0,r,s1,s0,true);
+      shape.closePath();
+    }
+    const geo=new THREE.ExtrudeGeometry(shape,{depth:.6,bevelEnabled:true,bevelSize:.04,bevelThickness:.04,bevelSegments:2,curveSegments:64});
+    geo.rotateX(-Math.PI/2);
+    const m=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:ROLES[p.k].color,emissive:ROLES[p.k].color,emissiveIntensity:0}));
+    const mid=(a0+a1)/2; m.userData={p,dir:[Math.cos(mid),-Math.sin(mid)],pop:0};
+    m.scale.y=.001; S.root.add(m); meshes.push(m); a=a0;
+  });
+  S.root.position.y=-.3;
+  S.tween(800,t=>meshes.forEach(m=>{m.scale.y=t||.001}));
+  S.setPick(meshes,(m,x,y)=>{
+    if(hoverSeg&&hoverSeg!==m){hoverSeg.material.emissiveIntensity=0;hoverSeg.position.set(0,0,0)}
+    hoverSeg=m;
+    if(!m){S.hideTip();S.request();return}
+    m.material.emissiveIntensity=.3; m.position.set(m.userData.dir[0]*.14,0,m.userData.dir[1]*.14);
+    const p=m.userData.p;
+    S.showTip(`<b>${ROLES[p.k].label}</b>${fmt(p.sec)} · ${(p.sec/total*100).toFixed(1).replace('.',',')} %`,x,y); S.request();
+  });
+}
+
+/* ---------- Estado e interfaz ---------- */
+const st={sem:0,role:'all',q:''};
+$('period').textContent='Periodo '+DATA.seminars[0].period;
+$('sem').innerHTML=DATA.seminars.map((s,i)=>`<option value="${i}">${esc(semLabel(s))}</option>`).join('');
+const chipDefs=[['all','Todos'],['E','Estudiantes'],['D','Docentes'],['S','Soporte y otros']];
+$('chips').innerHTML=chipDefs.map(([k,l])=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${k==='all'}">${l}</button>`).join('');
+$('sem').addEventListener('change',e=>{st.sem=+e.target.value;update()});
+$('chips').addEventListener('click',e=>{
+  const b=e.target.closest('.chip'); if(!b) return; st.role=b.dataset.k;
+  document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b)); update();
+});
+$('q').addEventListener('input',e=>{st.q=e.target.value.trim().toLowerCase();renderTable()});
+
+let rowsSem=[], rowsView=[];
+function update(){
+  rowsSem=DATA.rows.filter(r=>r[0]===st.sem).sort((a,b)=>b[2]-a[2]);
+  rowsView=rowsSem.filter(r=>st.role==='all'||r[3]===st.role);
+  renderKpis(); renderCharts(); renderTable();
+}
+function renderKpis(){
+  const E=rowsSem.filter(r=>r[3]==='E').map(r=>r[2]), D=rowsSem.filter(r=>r[3]==='D').map(r=>r[2]);
+  const top=rowsSem[0];
+  const cards=[
+    ['Participantes',String(rowsSem.length),`${E.length} estudiantes · ${D.length} docentes`],
+    ['Promedio estudiantes',fmtMean(E),E.length?`${E.length} personas`:'Sin estudiantes'],
+    ['Promedio docentes',fmtMean(D),D.length?`${D.length} ${D.length===1?'persona':'personas'}`:'Sin docentes'],
+    ['Mayor permanencia',top?fmt(top[2]):'—',top?esc(top[1]):'']
+  ];
+  $('kpis').innerHTML=cards.map(c=>`<div class="card kpi"><div class="lab">${c[0]}</div><div class="num">${c[1]}</div><div class="sub">${c[2]}</div></div>`).join('');
+}
+function renderCharts(){
+  buildBars(rowsView);
+  const present=['E','D','S'].filter(k=>rowsView.some(r=>r[3]===k));
+  $('barsLegend').innerHTML=present.map(k=>`<span><i class="dot" style="background:${ROLES[k].css}"></i>${ROLES[k].one}</span>`).join('');
+  const parts=['E','D','S'].map(k=>({k,sec:rowsView.filter(r=>r[3]===k).reduce((a,r)=>a+r[2],0)})).filter(p=>p.sec>0);
+  const total=parts.reduce((a,p)=>a+p.sec,0);
+  buildDonut(parts,total||1);
+  $('share').innerHTML=parts.length?parts.map(p=>`<div><span class="pill"><i class="dot" style="background:${ROLES[p.k].css}"></i>${ROLES[p.k].label}</span><span class="mini"><i style="width:${p.sec/total*100}%;background:${ROLES[p.k].css}"></i></span><b>${(p.sec/total*100).toFixed(1).replace('.',',')} %</b></div>`).join('')
+    :'<p class="hint">Sin datos para este filtro.</p>';
+}
+function renderTable(){
+  const list=rowsView.filter(r=>!st.q||r[1].toLowerCase().includes(st.q));
+  const max=rowsSem[0]?rowsSem[0][2]:1;
+  $('count').textContent=`${list.length} de ${rowsSem.length} participantes · ordenados por tiempo`;
+  $('tbody').innerHTML=list.length?list.map(r=>`<tr><td class="n">${esc(r[1])}</td><td><span class="pill"><i class="dot" style="background:${ROLES[r[3]].css}"></i><span class="rl">${ROLES[r[3]].one}</span></span></td><td class="t">${fmt(r[2])}</td><td class="bar"><div class="mini"><i style="width:${r[2]/max*100}%;background:${ROLES[r[3]].css}"></i></div></td></tr>`).join('')
+    :'<tr><td colspan="4" style="color:var(--muted)">Ninguna persona coincide con la búsqueda.</td></tr>';
+}
+function renderFinal(){
+  const E=DATA.rows.filter(r=>r[3]==='E').map(r=>r[2]), D=DATA.rows.filter(r=>r[3]==='D').map(r=>r[2]);
+  const me=mean(E), md=mean(D), mx=Math.max(me,md);
+  $('finLead').textContent=`Tiempo promedio de permanencia por persona en cada aula, calculado con los ${DATA.seminars.length} seminarios del periodo.`;
+  $('avgs').innerHTML=[
+    ['est','Estudiantes',me,E.length],['doc','Docentes',md,D.length]
+  ].map(([c,l,v,n])=>`<div class="card avg ${c}"><div class="lab" style="margin:0">Promedio en el aula · ${l}</div><div class="big">${fmt(v)}</div><div class="meta">${n} registros de ingreso a aulas</div><div class="track"><i style="width:${v/mx*100}%"></i></div></div>`).join('');
+}
+renderFinal();
+(document.fonts&&document.fonts.ready?document.fonts.ready.catch(()=>{}):Promise.resolve()).then(update);
+</script>
+
+</body></html>
